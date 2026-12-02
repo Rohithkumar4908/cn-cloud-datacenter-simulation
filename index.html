@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Data Center Network Simulation</title>
+<style>
+:root{--bg:#0b1220;--card:#121c30;--line:#24324f;--tx:#e6edf7;--mu:#93a4c3;--ac:#38bdf8;--ac2:#22c55e;--wa:#f59e0b;--er:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+header{padding:56px 20px 36px;text-align:center;background:linear-gradient(160deg,#0f2447,#0b1220)}
+header small{color:var(--ac);letter-spacing:.15em;font-weight:600}
+h1{margin:10px 0;font-size:clamp(28px,5vw,46px)}header p{color:var(--mu);max-width:700px;margin:8px auto}
+nav{position:sticky;top:0;background:#0b1220ee;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow:auto;padding:8px 12px;z-index:5}
+nav a{color:var(--mu);text-decoration:none;padding:6px 12px;border-radius:8px;white-space:nowrap;font-size:14px}nav a:hover{background:var(--card);color:var(--tx)}
+section{max-width:980px;margin:0 auto;padding:36px 20px}h2{margin:0 0 14px;font-size:26px}h2 span{color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.card h3{margin:0 0 6px;font-size:16px;color:var(--ac)}.card p{margin:0;color:var(--mu);font-size:14px}
+.steps{counter-reset:s;display:grid;gap:10px}.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+.steps div:before{counter-increment:s;content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#04202e;font-weight:700;display:grid;place-items:center}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow b{background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:8px 12px;font-size:14px}.flow i{color:var(--ac);font-style:normal}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer}button.p{background:var(--ac);color:#04202e;border:0;font-weight:700}
+svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}.m div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.m b{display:block;font-size:24px;color:var(--ac2)}.m span{font-size:12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid var(--line);padding:8px;text-align:left}th{background:var(--card);color:var(--ac)}
+.note{color:var(--mu);font-size:13px;margin-top:8px}ul.r{color:var(--mu);font-size:14px;padding-left:18px}
+footer{text-align:center;color:var(--mu);padding:30px;border-top:1px solid var(--line);font-size:14px}
+.bar{height:14px;border-radius:7px;background:#1b2a47;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%}
+</style></head><body>
+<header><small>CSA0707 · COMPUTER NETWORKS</small>
+<h1>Cloud Data Center Network Simulation</h1>
+<p>VLAN Configuration and Traffic Analysis. Modelling Fat-Tree data center topologies and comparing static ECMP routing with congestion-aware SDN routing.</p>
+<p style="font-size:14px">Presented by Mohammed Faizal N · Vishwa R · K Sunil Kumar · S Harish Doss · L V Tharun<br>Guided by Santhiya Lakshmi K</p></header>
+<nav><a href="#intro">Introduction</a><a href="#problem">Problem</a><a href="#method">Methodology</a><a href="#topo">Topology</a><a href="#sim">Live Simulation</a><a href="#eval">Evaluation</a><a href="#result">Results</a><a href="#refs">References</a></nav>
+
+<section id="intro"><h2><span>01</span> Introduction</h2><div class="grid">
+<div class="card"><h3>Network Simulation</h3><p>Models virtual data center topologies safely before physical hardware is deployed.</p></div>
+<div class="card"><h3>East-West Traffic</h3><p>Server-to-server traffic dominates inside modern cloud clusters.</p></div>
+<div class="card"><h3>Scalable Topologies</h3><p>Evaluates Fat-Tree, Leaf-Spine and Clos switching architectures.</p></div>
+<div class="card"><h3>SDN Control</h3><p>Tests dynamic routing and centralized bandwidth allocation.</p></div></div></section>
+
+<section id="problem"><h2><span>02</span> Problem</h2><div class="grid">
+<div class="card"><h3>Severe Bottlenecks</h3><p>Oversubscribed core links cause packet drops.</p></div>
+<div class="card"><h3>Bursty Workloads</h3><p>Unpredictable spikes trigger TCP incast.</p></div>
+<div class="card"><h3>Static Routing</h3><p>Fixed ECMP hashes collide elephant flows.</p></div>
+<div class="card"><h3>Testing Expense</h3><p>Physical testbeds cost millions to build.</p></div></div>
+<p><b>Goal:</b> design a scalable cloud data center simulation framework to evaluate topologies and optimize routing under dynamic workloads: topology modeling, traffic synthesis, dynamic routing (ECMP vs SDN) and fault resilience.</p></section>
+
+<section id="method"><h2><span>03</span> Methodology</h2>
+<div class="flow"><b>Topology Setup</b><i>→</i><b>Workload Gen</b><i>→</i><b>SDN Routing</b><i>→</i><b>Simulation Run</b><i>→</i><b>Trace Analysis</b></div><br>
+<div class="steps">
+<div><b>Topology Construction.</b> Build a 4-ary Fat-Tree (20 switches, 16 hosts) with 10 Gbps links.</div>
+<div><b>Traffic Injection.</b> Generate East-West elephant flows and mice RPC bursts via Iperf.</div>
+<div><b>Controller Logic.</b> Implement OpenFlow 1.3 dynamic load balancing in a Ryu controller.</div>
+<div><b>Fault and Load Testing.</b> Inject core link failures and 90% utilization stress scenarios.</div>
+<div><b>Telemetry Logging.</b> Parse PCAP traces and FlowMonitor XML logs for validation.</div></div></section>
+
+<section id="topo"><h2><span>04</span> 4-ary Fat-Tree Topology</h2>
+<p class="note" style="margin-top:0">4 core, 8 aggregation, 8 edge switches and 16 hosts. Click a core switch to fail it.</p>
+<svg id="svg" viewBox="0 0 900 430"></svg>
+<div class="ctl"><button onclick="resetFail()">Restore all links</button></div></section>
+
+<section id="sim"><h2><span>05</span> Live Routing Simulation</h2>
+<p class="note" style="margin-top:0">A simplified model that runs on the site's serverless backend (/api/simulate). Each flow picks one of the 4 core paths. ECMP picks by hash (random). SDN picks the least loaded path. Numbers come from this toy model, not from NS-3 or Mininet.</p>
+<div class="ctl"><select id="nf"><option>16</option><option selected>32</option><option>64</option><option>128</option></select>
+<select id="mode"><option value="e">Elephant flows (heavy)</option><option value="m">Mixed flows</option></select>
+<button class="p" onclick="run()">Run simulation</button></div>
+<div id="bars"></div>
+<div class="m"><div><b id="m1">-</b><span>ECMP max link load</span></div><div><b id="m2">-</b><span>SDN max link load</span></div><div><b id="m3">-</b><span>ECMP collisions</span></div><div><b id="m4">-</b><span>Improvement</span></div></div></section>
+
+<section id="eval"><h2><span>06</span> Evaluation Parameters</h2>
+<table><tr><th>Parameter</th><th>Meaning</th><th>Tool</th></tr>
+<tr><td>Throughput</td><td>Data delivered per second</td><td>Iperf</td></tr>
+<tr><td>Latency</td><td>Delay between hosts</td><td>Ping / FlowMonitor</td></tr>
+<tr><td>Packet loss</td><td>Dropped packets under load</td><td>PCAP traces</td></tr>
+<tr><td>Link utilization</td><td>Load across core links</td><td>Ryu telemetry</td></tr>
+<tr><td>Recovery time</td><td>Time to reroute after link failure</td><td>Failure injection</td></tr>
+<tr><td>Bisection bandwidth</td><td>Capacity across the network halves</td><td>Topology analysis</td></tr></table></section>
+
+<section id="result"><h2><span>07</span> Result and Discussion</h2><div class="grid">
+<div class="card"><h3>Non-Blocking Scaling</h3><p>Fat-Tree removes core bottlenecks compared with legacy 3-tier trees.</p></div>
+<div class="card"><h3>Predictable Latency</h3><p>Leaf-Spine gives constant 2-hop transit across racks.</p></div>
+<div class="card"><h3>Dynamic Load Balancing</h3><p>SDN flow scheduling prevents elephant flow hash collisions.</p></div>
+<div class="card"><h3>Rapid Fault Recovery</h3><p>Multi-path redundancy reroutes traffic quickly after link loss.</p></div></div>
+<h3>Conclusion</h3><p>A Fat-Tree with SDN-based congestion-aware routing balances load better than static ECMP, and keeps working when core links fail.</p></section>
+
+<section id="refs"><h2><span>08</span> References</h2><ul class="r">
+<li>Al-Fares, M., Loukissas, A., &amp; Vahdat, A. (2008). A Scalable, Commodity Data Center Network Architecture. ACM SIGCOMM CCR, 38(4), 63-74.</li>
+<li>Calheiros, R. N., et al. (2011). CloudSim: A Toolkit for Modeling and Simulation of Cloud Computing Environments. Software: Practice and Experience, 41(1), 23-50.</li>
+<li>Greenberg, A., et al. (2009). VL2: A Scalable and Flexible Data Center Network. ACM SIGCOMM CCR.</li></ul></section>
+<footer>CSA0707 Computer Networks · Guided by Santhiya Lakshmi K · Thank you</footer>
+
+<script>
+const S=document.getElementById('svg');let failed=new Set();
+function el(t,a,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;S.appendChild(e);return e}
+function draw(){S.innerHTML='';const cx=i=>110+i*226,core=[],agg=[],edge=[];
+for(let i=0;i<4;i++)core.push([cx(i),50]);
+for(let p=0;p<4;p++)for(let j=0;j<2;j++){const x=cx(p)-55+j*110;agg.push([x,170,p,j]);edge.push([x,270,p,j])}
+agg.forEach(a=>{const j=a[3];[0,1].forEach(k=>{const ci=j*2+k;el('line',{x1:a[0],y1:a[1],x2:core[ci][0],y2:core[ci][1],stroke:failed.has(ci)?'#ef4444':'#2c4a7a','stroke-width':2,'stroke-dasharray':failed.has(ci)?'5 4':'0'})})});
+agg.forEach((a,i)=>{const p=a[2];[0,1].forEach(j=>{const e=edge[p*2+j];el('line',{x1:a[0],y1:a[1],x2:e[0],y2:e[1],stroke:'#2c4a7a','stroke-width':1.5})})});
+edge.forEach((e,i)=>{for(let h=0;h<2;h++){const hx=e[0]-22+h*44;el('line',{x1:e[0],y1:e[1],x2:hx,y2:360,stroke:'#1f3a5f'});el('rect',{x:hx-10,y:360,width:20,height:20,rx:4,fill:'#22c55e'});}});
+core.forEach((c,i)=>{const r=el('rect',{x:c[0]-30,y:c[1]-16,width:60,height:32,rx:8,fill:failed.has(i)?'#7f1d1d':'#0ea5e9',style:'cursor:pointer'});r.onclick=()=>{failed.has(i)?failed.delete(i):failed.add(i);draw()};el('text',{x:c[0],y:c[1]+5,'text-anchor':'middle',fill:'#fff','font-size':13,'pointer-events':'none'},'Core '+(i+1))});
+agg.forEach(a=>{el('rect',{x:a[0]-28,y:a[1]-14,width:56,height:28,rx:7,fill:'#6366f1'});el('text',{x:a[0],y:a[1]+5,'text-anchor':'middle',fill:'#fff','font-size':12},'Agg')});
+edge.forEach(e=>{el('rect',{x:e[0]-28,y:e[1]-14,width:56,height:28,rx:7,fill:'#a855f7'});el('text',{x:e[0],y:e[1]+5,'text-anchor':'middle',fill:'#fff','font-size':12},'Edge')});
+el('text',{x:10,y:425,fill:'#93a4c3','font-size':12},'Blue: core · Indigo: aggregation · Purple: edge · Green: hosts · Red: failed core switch');}
+function resetFail(){failed.clear();draw()}draw();
+async function run(){const n=+document.getElementById('nf').value,m=document.getElementById('mode').value;
+let r;try{const x=await fetch('/api/simulate?flows='+n+'&mode='+m+'&failed='+[...failed].join(','));if(!x.ok){const j=await x.json();alert(j.error||'Error');return}r=await x.json()}catch(e){alert('Backend not reachable');return}
+const E=r.ecmp,D=r.sdn,mx=a=>Math.max(...a),mxE=mx(E),mxD=mx(D),sc=Math.max(mxE,mxD,1);let h='';
+[['ECMP (hash)',E,'#f59e0b'],['SDN (least loaded)',D,'#22c55e']].forEach(([nm,a,col])=>{h+='<b>'+nm+'</b>';a.forEach((v,i)=>{h+='<div style="font-size:12px;color:#93a4c3">Core '+(i+1)+(failed.has(i)?' (failed)':'')+': '+v+' Gbps</div><div class="bar"><i style="width:'+(v/sc*100)+'%;background:'+col+'"></i></div>'})});
+document.getElementById('bars').innerHTML=h+'<div class="note">Computed by the /api/simulate backend.</div>';
+m1.textContent=mxE+' G';m2.textContent=mxD+' G';m3.textContent=r.collisions;m4.textContent=mxE?Math.max(0,Math.round((mxE-mxD)/mxE*100))+'%':'0%';}
+</script></body></html>
